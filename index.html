@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Undiscovered</title>
+<meta name="claude:search" content="An interactive dive from the ocean surface to the bottom of the Mariana Trench. It opens with a plunge through the waterline; then one living WebGL creature changes with the scroll into a different imagined animal in each of the five ocean zones. At the bottom, visitors draw an outline that is spun into a living 3D body while they draw, and each further line becomes an arm. Sliders let visitors reshape it by hand.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2fc4cf">
+<script>
+  // The opening plays once per tab, on a fresh visit to the top. Decided here so the first paint is already the sky.
+  {
+    let seen;
+    try { seen = sessionStorage.opened } catch { /* storage is blocked */ }
+    if (!seen && !location.hash && performance.getEntriesByType("navigation")[0]?.type === "navigate" && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      document.documentElement.className = "opening";
+  }
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&amp;family=Instrument+Sans:ital,wght@0,400..600;1,400..600&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#lab">Skip to the lab</a>
+<canvas id="sea" aria-hidden="true"></canvas>
+
+<header>
+  <a class="wordmark" href="#top" translate="no">Undiscovered</a>
+  <nav aria-label="Depths">
+    <a href="#sunlight">Sunlight</a>
+    <a href="#twilight">Twilight</a>
+    <a href="#midnight">Midnight</a>
+    <a href="#abyss">Abyss</a>
+    <a href="#hadal">Hadal</a>
+    <a href="#lab">Lab</a>
+  </nav>
+  <button id="motion" type="button">Pause motion</button>
+</header>
+
+<div class="gauge" aria-hidden="true"><p><b id="metres">0</b>&nbsp;m</p></div>
+
+<main>
+  <section id="top" class="hero shallow">
+    <h1 class="fit" translate="no">Undiscovered</h1>
+    <p>Most of the deep sea has never been seen by human eyes. Dive to the bottom, then draw an animal nobody has met and watch it come alive.</p>
+    <a class="action" href="#lab">Draw a creature</a>
+  </section>
+
+  <section id="sunlight" class="zone shallow">
+    <div class="scene">
+      <h2 class="fit" style="--w: 150; --em: 7.1">Sunlight</h2>
+      <p class="range">0 to 200&nbsp;metres</p>
+      <p>Red light is absorbed first. Blue travels deepest, which is why clear ocean water looks blue.</p>
+      <p class="specimen"><b>Rosewheel</b> <i lang="la">Rosirota aurorae</i> <span>A frilled coral bell with eight scalloped petals and short, soft arms.</span></p>
+    </div>
+  </section>
+
+  <section id="twilight" class="zone">
+    <div class="scene">
+      <h2 class="fit" style="--w: 120; --em: 5.5">Twilight</h2>
+      <p class="range">200 to 1,000&nbsp;metres</p>
+      <p>Some sunlight still reaches this far, but too little for photosynthesis.</p>
+      <p class="specimen"><b>Lantern widow</b> <i lang="la">Lampavidua pendens</i> <span>A tall glass lantern with glowing seams, trailing long, straight threads to feel for food.</span></p>
+    </div>
+  </section>
+
+  <section id="midnight" class="zone">
+    <div class="scene">
+      <h2 class="fit" style="--w: 92; --em: 4.6">Midnight</h2>
+      <p class="range">1,000 to 4,000&nbsp;metres</p>
+      <p>No sunlight reaches below about 1,000&nbsp;metres. Almost all the light here is made by living things.</p>
+      <p class="specimen"><b>Ribbon wyrm</b> <i lang="la">Vittadraco noctis</i> <span>A long, twisted green body with no bell at all. It swims by bending.</span></p>
+    </div>
+  </section>
+
+  <section id="abyss" class="zone">
+    <div class="scene">
+      <h2 class="fit" style="--w: 70; --em: 2.5">Abyss</h2>
+      <p class="range">4,000 to 6,000&nbsp;metres</p>
+      <p>Pressure rises by about one atmosphere every 10&nbsp;metres. At 5,000&nbsp;metres it is about 500&nbsp;times that at the surface.</p>
+      <p class="specimen"><b>Thornstar</b> <i lang="la">Spinivigil profundus</i> <span>A sealed glass globe, bristling with stiff spines and seamed with pink. It waits rather than chases.</span></p>
+    </div>
+  </section>
+
+  <section id="hadal" class="zone">
+    <div class="scene">
+      <h2 class="fit" style="--w: 50; --em: 1.6">Hadal</h2>
+      <p class="range">6,000 to 10,935&nbsp;metres</p>
+      <p>The Challenger Deep, in the Mariana Trench, is the deepest known point in the ocean: about 10,935&nbsp;metres down.</p>
+      <p class="specimen"><b>Ember coil</b> <i lang="la">Prunispira hadalis</i> <span>A domed ember with twelve coiled arms, tangled beneath it like glowing wire.</span></p>
+    </div>
+  </section>
+
+  <section id="lab">
+    <div class="ask">
+      <h2>Draw something nobody has seen</h2>
+      <p>Draw a body with one line. It comes alive as you go. Then add arms, one line each.</p>
+      <svg id="pad" viewBox="0 0 320 240" role="img" aria-label="Drawing pad. Without a pointer, choose an animal below and shape it with the sliders.">
+        <path class="hint" pathLength="1" d="M160 40C205 40 222 82 212 118C206 140 232 150 226 172C220 192 100 192 94 172C88 150 114 140 108 118C98 82 115 40 160 40Z"/>
+      </svg>
+      <p class="tools"><button id="clear" type="button" hidden>Start over</button> <span id="status" role="status"></span></p>
+      <p id="presets">Or meet one of these: </p>
+    </div>
+
+    <figure>
+      <h3 id="name" class="fit" translate="no"></h3>
+      <i id="latin" lang="la"></i>
+      <p id="note" dir="auto"></p>
+      <p id="traits"></p>
+    </figure>
+
+    <div class="genes">
+      <h3>How it works</h3>
+      <p>Every animal on this page is thirteen numbers, drawn by one small program on your graphics card. A drawn one also keeps your outline: a pointy one grows spines, and a quick hand gives it a quick pulse. Six of the numbers are here. Drag one and the animal follows.</p>
+      <div id="genes"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>The ocean facts are real. The creatures, their names and their Latin are imagined.</p>
+  <a href="#top">Back to the surface</a>
+</footer>
+<script>
+  // A link to a zone opens on it. Left to itself the browser first paints the surface. A reload restores its own place.
+  if (performance.getEntriesByType("navigation")[0]?.type === "navigate") document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>

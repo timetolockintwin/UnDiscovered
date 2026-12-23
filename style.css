@@ -1,0 +1,218 @@
+:root {
+  color-scheme: dark;
+  --dark: #021c24;
+  --pale: #e9f4f4;
+  --coral: #ff7a5c;
+  --edge: max(clamp(1rem, 3vw, 3rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --gutter: calc(var(--edge) + 8.5rem); /* room for the gauge */
+  --gap: clamp(2rem, 6vw, 6rem);
+  --pad: 4rem;
+  --water: #0b0714;
+  scroll-padding-block: var(--pad) 1rem;
+  background: var(--water);
+}
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+.ready { scroll-behavior: smooth } /* not while loading, so a #link opens on its zone */
+@media (pointer: fine) { :root { overscroll-behavior: none } }
+
+/* Until the web fonts arrive, stand-ins of about the same width, so lines break in the same places. */
+@font-face { font-family: Squeezed; font-weight: 700; src: local("Arial Bold"), local("Liberation Sans Bold"); size-adjust: 66% }
+@font-face { font-family: Wide; font-weight: 800; src: local("Arial Bold"), local("Liberation Sans Bold"); size-adjust: 120% }
+@font-face { font-family: Narrow; font-weight: 800; src: local("Arial Bold"), local("Liberation Sans Bold"); size-adjust: 73% }
+@font-face { font-family: Plain; font-weight: 400 600; src: local("Arial"), local("Liberation Sans"), local("Roboto"); size-adjust: 102% }
+/* The same for Android, where there is only Roboto. */
+@font-face { font-family: Squeezed2; font-weight: 700; src: local("Roboto Bold"), local("Roboto"); size-adjust: 70% }
+@font-face { font-family: Wide2; font-weight: 800; src: local("Roboto Bold"), local("Roboto"); size-adjust: 129% }
+@font-face { font-family: Narrow2; font-weight: 800; src: local("Roboto Bold"), local("Roboto"); size-adjust: 79% }
+body {
+  font: 1.0625rem/1.5 "Instrument Sans", Plain, sans-serif;
+  color: var(--pale);
+  /* What you see without WebGL: the same dive, painted down the page. */
+  background: linear-gradient(#4fd8d8, #27b3cf 20%, #0c5a9c 28%, #131a55 50%, #0f0a2a 70%, var(--water) 75%);
+}
+/* The sky, while the plunge waits for WebGL to draw a better one: sun, open blue, then haze, horizon and sea. */
+.opening body {
+  background:
+    radial-gradient(circle at 29% 46%, #fffbe4 2.5svh, #fff6dc99 4.5svh, #fff3d855 16svh, #fff3d800 40svh),
+    radial-gradient(75svh 26svh at 76% 30%, #3c9fc9cc, #3c9fc900),
+    linear-gradient(#d3ecea, #dce5dd 10%, #cddcdd 22%, #9fced9 38%, #a5d7de 57%, #dfe3da 66%, #f6e0bf 74%, #f3d9b2 77%, #dbd6b8 78%, #b5d3c0 81%, #85d0c8 86%, #66cccb 92%, #4fc6ca) #4fc6ca;
+  background-position: 0 calc(var(--horizon, 77svh) - 77svh); background-size: 100% 100svh; background-repeat: no-repeat;
+}
+.opening #sea { opacity: 0 } /* app.js fades it in over that */
+#sea { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none }
+main, footer { position: relative; overflow-x: clip }
+main > section { scroll-margin-top: calc(-1 * var(--pad)) } /* sections run under the header; focused controls do not */
+h1, h2, h3, .specimen b { font-family: Anybody, "Arial Black", sans-serif; text-wrap: balance }
+p { text-wrap: pretty; max-width: 36rem }
+a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px }
+a, button, input { touch-action: manipulation; -webkit-tap-highlight-color: #ff7a5c55 }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; border-radius: 4px }
+.shallow { color: var(--dark); font-weight: 500 }
+.shallow :focus-visible, :root:not(.deep) header :focus-visible { outline-color: var(--dark) }
+.skip { position: fixed; z-index: 3; top: .75rem; left: 50%; padding: .6rem 1rem; background: var(--dark); color: var(--pale); translate: -50% -300% }
+.skip:focus { translate: -50% }
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+.action {
+  padding: .8rem 1.4rem; border-radius: 99px; text-decoration: none; white-space: nowrap;
+  font-weight: 600; color: var(--dark); background: var(--coral); transition: background-color .2s;
+}
+.action:hover, .action:active { background: #ffa58f }
+
+/* Fixed instruments */
+header {
+  position: fixed; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; gap: clamp(1rem, 2vw, 2rem);
+  padding: max(.6rem, env(safe-area-inset-top)) var(--edge) .6rem; font-size: .9375rem;
+}
+header, .gauge { color: var(--dark) }
+.ready :is(header, .gauge) { transition: color .6s }
+.ready header::before { transition: opacity .6s }
+.deep :is(header, .gauge) { color: var(--pale) }
+header :is(a, button) { padding-block: .6rem; text-decoration-line: none }
+#motion { min-width: 6.3em; text-align: right } /* "Play" is shorter than "Pause" */
+header :is(a:hover, button:hover, [aria-current]) { text-decoration-line: underline }
+.wordmark { font: 800 1.05rem Anybody, Wide, Wide2, sans-serif; margin-right: auto }
+nav { display: flex; gap: inherit }
+header::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 -1rem; opacity: .45; background: #cffffa;
+  mask: linear-gradient(#000 40%, #0000); pointer-events: none;
+}
+.deep header::before { background: #000; opacity: .55 }
+.at-lab header::before { background: var(--water); opacity: 1 }
+
+.gauge {
+  position: fixed; z-index: 2; right: var(--edge); top: 14svh; height: 50svh; width: 9px; pointer-events: none; container-type: size;
+  background: repeating-linear-gradient(currentcolor 0 1px, #0000 1px calc((100% - 1px) / 25));
+}
+.gauge p {
+  position: absolute; right: 16px; translate: 0 -50%; top: 0; width: 6rem; text-align: right;
+  font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; will-change: transform;
+}
+.deep .gauge p, #latin, #note { text-shadow: 0 0 .25em #001, 0 0 .3em #001, 0 0 .6em #001 }
+.gauge p::after { content: ""; position: absolute; left: calc(100% + 4px); top: 50%; width: 16px; height: 3px; margin-top: -1px; background: var(--coral) }
+
+/* One line of type sized to its container: --em is how many ems wide the words are at that width axis. */
+.fit {
+  contain: layout; white-space: nowrap; font-weight: 800; line-height: .8; letter-spacing: -.01em;
+  font-size: min(100cqi / var(--em), var(--cap, 44svh)); font-stretch: calc(var(--w) * 1%);
+}
+
+.hero {
+  container-type: inline-size; min-height: 100svh; padding: 5rem var(--edge) max(2rem, env(safe-area-inset-bottom));
+  display: flex; flex-wrap: wrap; align-items: end; place-content: end space-between; gap: 1.75rem 2rem;
+}
+.hero h1 { --w: 100; --em: 7.8; width: 100%; font-family: Anybody, Wide, Wide2, sans-serif }
+.hero span { display: inline-block; font-stretch: calc(var(--w) * var(--swell, 1) * 1%); transition: font-stretch .5s cubic-bezier(.2, .8, .2, 1) }
+.hero p { font-size: 1.1875rem }
+
+/* The rise: a pale copy of the first screen, in a window that slides down and away with the edge of the light. */
+.ink { position: fixed; z-index: 2; inset: 0; overflow: clip; will-change: transform }
+.ink > div { height: 100%; will-change: transform }
+.ink .hero { color: var(--pale) }
+.dark > body > header::before { opacity: 0; transition: none }
+
+/* A zone is a tall stretch of water with one pinned scene. */
+.zone { height: 190svh; view-timeline: --zone }
+.scene {
+  container-type: inline-size; position: sticky; top: 0; height: 100svh; width: min(52%, 64rem); margin-left: var(--edge);
+  display: flex; flex-direction: column; justify-content: center; align-items: start; gap: 1.1rem;
+}
+.zone:nth-of-type(odd) .scene { margin-left: auto; margin-right: var(--gutter); align-items: end }
+.scene h2 { margin-bottom: .12em }
+.scene p { width: min(27rem, 100%) }
+.range { font-weight: 600; font-size: 1.25rem }
+.specimen { position: relative; margin-top: 1rem; padding-top: 1.1rem }
+.specimen b { font-size: 1.5rem; line-height: 1.2 }
+.specimen span { display: block }
+/* Leader line from the label to the animal */
+.specimen::before { content: ""; position: absolute; top: 0; left: 0; width: 118cqi; height: 1px; background: currentcolor; transform-origin: left }
+.zone:nth-of-type(odd) .specimen::before { left: auto; right: 0; transform-origin: right }
+
+#lab {
+  display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 4rem var(--gap);
+  padding: 18svh var(--gutter) 12svh var(--edge);
+}
+#lab > div { grid-column: 2 }
+#lab h2 { font-family: Anybody, Squeezed, Squeezed2, sans-serif; font-size: clamp(2rem, 4.2vw, 3.75rem); font-stretch: 62%; line-height: 1; margin-bottom: 1rem }
+#pad {
+  display: block; width: min(100%, 26rem); aspect-ratio: 4 / 3; margin-top: 1.25rem; border-radius: 1rem; cursor: crosshair;
+  background: #e9f4f414; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+#pad path { fill: none; stroke: var(--coral); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+#pad path:first-child:not(.hint) { fill: #ff7a5c2e }
+#pad .hint { stroke: #e9f4f499; stroke-width: 2; stroke-dasharray: 1; animation: sketch 4s ease-in-out infinite }
+@keyframes sketch { from { stroke-dashoffset: 1 } 60%, 85% { stroke-dashoffset: 0; opacity: 1 } to { stroke-dashoffset: 0; opacity: 0 } }
+.tools { display: flex; align-items: center; gap: 1rem; min-height: 3.5rem }
+#clear { flex: none; min-height: 2.75rem; text-decoration: underline 1px; text-underline-offset: .25em }
+#clear[hidden] { display: none }
+#presets button { padding-block: .3rem; margin-right: .9rem; text-decoration: underline 1px; text-underline-offset: .25em }
+#presets button:hover, #clear:hover { color: var(--coral) }
+
+figure {
+  container-type: inline-size; grid-area: 1 / 1 / 3 / 2; position: sticky; top: 0; height: 100svh; padding-bottom: 1rem;
+  margin-block: -18svh calc(-12svh - 12rem); /* stays put to the end of the page */
+  display: flex; flex-direction: column; gap: .5rem; overflow-wrap: anywhere;
+}
+figure::before { content: ""; flex: 0 1 calc(56svh - .5rem) } /* room for the animal; a long caption squeezes it */
+#name {
+  --w: 75; --cap: 12svh; margin-bottom: .5rem; white-space: normal; line-height: 1;
+  filter: drop-shadow(0 0 .1em #001) drop-shadow(0 0 .2em #001); /* text-shadow would fall on the neighbouring letters */
+}
+/* The animal fades out above its own caption. */
+.deep #sea { mask: linear-gradient(#000 var(--cut), #0000 calc(var(--cut) + 12svh)) }
+.ready #sea { transition: --cut .9s }
+.at-lab #sea { --cut: 44svh }
+@property --cut { syntax: "<length>"; inherits: false; initial-value: 100vh }
+#name span { display: inline-block; animation: assemble .9s calc(var(--i) * 45ms) cubic-bezier(.2, .8, .2, 1) backwards }
+@keyframes assemble { from { opacity: 0; transform: translateY(.35em) scaleX(1.5) } }
+
+.genes h3 { font-size: 1.5rem; margin-bottom: .5rem }
+#genes { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem 2rem; margin-top: 1.25rem }
+#genes label { display: grid; grid-template-columns: 1fr auto; font-variant-numeric: tabular-nums }
+#genes input {
+  grid-column: 1 / 3; width: 100%; height: 2.75rem; accent-color: var(--coral); cursor: grab; outline-offset: -4px;
+  touch-action: none; /* a slide never scrolls the page */
+}
+
+footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem;
+  padding: 2rem var(--edge) max(2rem, env(safe-area-inset-bottom)) calc(50% - 4.25rem + var(--gap) / 2);
+}
+
+@media (width < 800px), (pointer: coarse) { header :is(a, button), #presets button, footer a { min-width: 2.75rem; min-height: 2.75rem; align-content: center } }
+@media (width < 800px) {
+  nav a:not(:last-child), .at-lab .gauge { display: none }
+  .opening { --horizon: 64svh }
+  .gauge { right: 0; top: 5rem; height: 30svh }
+  .hero h1 { --w: 62; --em: 5.2; font-family: Anybody, Narrow, Narrow2, sans-serif }
+  .scene, .zone:nth-of-type(odd) .scene { width: auto; align-items: start; margin-inline: var(--edge); justify-content: end; padding-bottom: 1.5rem; gap: .5rem }
+  .scene h2 { --cap: 22svh }
+  .specimen { margin-top: .5rem; padding-top: .7rem }
+  .specimen::before, .zone:nth-of-type(odd) .specimen::before { width: 100% }
+  /* In the lab the animal stays in view up top and the page slides beneath it. */
+  .deep #sea { mask: none; clip-path: inset(0); transition: clip-path .4s } /* closes and opens softly */
+  .at-lab { --pad: 45svh }
+  .at-lab #sea { z-index: 1; clip-path: inset(0 0 56svh); pointer-events: auto } /* solid, so nothing shows or takes a tap through it */
+  .at-lab #sea:not([hidden]) ~ main #lab::before {
+    content: ""; position: fixed; z-index: 1; inset: 32svh 0 calc(56svh - 1px); pointer-events: none;
+    background: linear-gradient(#0000, var(--water)); animation: leave .4s reverse;
+  }
+  #lab { display: block; padding: 46svh var(--edge) 4rem }
+  footer { padding-left: var(--edge) }
+  figure { position: static; height: auto; margin: 14svh 0 2.5rem; padding: 0 }
+  figure::before { content: none }
+  #traits { min-height: 4.5em } /* always three lines, or the sliders below jump when a drag rewrites it */
+}
+
+@supports (animation-timeline: view()) {
+  /* A fade, not a movement: it runs even when motion is paused, so text never crosses the animal. */
+  .scene { animation: leave linear forwards; animation-timeline: --zone; animation-range: exit 0% exit 45% }
+  .scene h2 { animation: pressure linear both; animation-timeline: --zone; animation-range: contain }
+  .specimen::before { animation: reach linear both; animation-timeline: --zone; animation-range: entry 40% entry 100% }
+}
+@keyframes pressure { to { font-stretch: calc(var(--w) * .75%) } }
+@keyframes reach { from { transform: scale(0) } }
+@keyframes leave { to { opacity: 0 } }
+
+/* app.js sets this for reduced motion and for the pause button. */
+.still, .still :not(.scene), .still ::before { scroll-behavior: auto; animation: none !important; transition: none !important }
