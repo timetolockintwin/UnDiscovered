@@ -4,7 +4,6 @@ Scroll from the ocean surface to the bottom of the Mariana Trench. One living cr
 
 Plain HTML, CSS and JavaScript with raw WebGL2. No framework, no build step, no AI, no server.
 
-**Live:** https://claude.ai/artifact/94HM14wJRv9aFWH7YX3TDn
 
 ## Run it
 
